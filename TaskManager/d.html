@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Task Manager</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f0fdf4; 
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      margin-bottom: 20px;
+      color: #166534; 
+    }
+    input, select, button {
+      padding: 10px;
+      margin: 6px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #22c55e; 
+    }
+    button {
+      background: #22c55e;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background: #16a34a;
+    }
+    #task-board {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      margin-top: 25px;
+      flex-wrap: wrap;
+    }
+    .column {
+      width: 280px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      text-align: left;
+      transition: transform 0.2s ease;
+    }
+    .column:hover {
+      transform: translateY(-3px);
+    }
+    .column h3 {
+      margin-top: 0;
+      color: #15803d; 
+      font-size: 18px;
+      border-bottom: 2px solid #bbf7d0;
+      padding-bottom: 5px;
+    }
+    .task {
+      background: #f9fafb;
+      border-left: 5px solid;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      cursor: grab;
+      font-size: 14px;
+      transition: box-shadow 0.3s ease;
+    }
+    .task:hover {
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    
+    .low { border-color: #22c55e; background: #dcfce7; }   
+    .medium { border-color: #84cc16; background: #ecfccb; } 
+    .high { border-color: #ca8a04; background: #fef9c3; }  
+    
+    .droptarget {
+      min-height: 50px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Interactive Task Manager</h1>
+
+  <input type="text" id="newTask" placeholder="New task">
+  <select id="priority">
+    <option value="low">Low Priority</option>
+    <option value="medium">Medium Priority</option>
+    <option value="high">High Priority</option>
+  </select>
+  <button onclick="addTask()">Add Task</button>
+  <br>
+  <input type="text" id="search" placeholder="Search tasks..." onkeyup="searchTasks()">
+  <button onclick="clearSearch()">Clear</button>
+
+  <div id="task-board">
+    <div class="column droptarget" id="todo" ondrop="drop(event)" ondragover="allowDrop(event)">
+      <h3>To Do</h3>
+      <div class="task high" draggable="true" ondragstart="dragStart(event)">Complete project proposal</div>
+      <div class="task medium" draggable="true" ondragstart="dragStart(event)">Review code changes</div>
+      <div class="task low" draggable="true" ondragstart="dragStart(event)">Organize team meeting</div>
+    </div>
+    <div class="column droptarget" id="inprogress" ondrop="drop(event)" ondragover="allowDrop(event)">
+      <h3>In Progress</h3>
+      <div class="task medium" draggable="true" ondragstart="dragStart(event)">Update documentation</div>
+    </div>
+    <div class="column droptarget" id="done" ondrop="drop(event)" ondragover="allowDrop(event)">
+      <h3>Done</h3>
+      <div class="task high" draggable="true" ondragstart="dragStart(event)">Fix critical bug</div>
+    </div>
+  </div>
+
+  <script>
+    function dragStart(event) {
+      event.dataTransfer.setData("text/plain", event.target.outerHTML);
+      event.dataTransfer.setData("sourceId", event.target.parentElement.id);
+      event.target.classList.add("dragging");
+    }
+
+    function allowDrop(event) {
+      event.preventDefault();
+    }
+
+    function drop(event) {
+      event.preventDefault();
+      let sourceId = event.dataTransfer.getData("sourceId");
+      let sourceContainer = document.getElementById(sourceId);
+
+      let draggedElement = sourceContainer.querySelector(".dragging");
+      if (draggedElement) {
+        draggedElement.classList.remove("dragging");
+        event.target.closest(".droptarget").appendChild(draggedElement);
+      }
+    }
+
+    function addTask() {
+      let taskInput = document.getElementById("newTask");
+      let priority = document.getElementById("priority").value;
+      let todoColumn = document.getElementById("todo");
+
+      if (taskInput.value.trim() === "") return;
+
+      let newTask = document.createElement("div");
+      newTask.className = "task " + priority;
+      newTask.innerText = taskInput.value;
+      newTask.setAttribute("draggable", "true");
+      newTask.setAttribute("ondragstart", "dragStart(event)");
+
+      todoColumn.appendChild(newTask);
+      taskInput.value = "";
+    }
+
+    function searchTasks() {
+      let filter = document.getElementById("search").value.toLowerCase();
+      let tasks = document.querySelectorAll(".task");
+
+      tasks.forEach(task => {
+        if (task.innerText.toLowerCase().includes(filter)) {
+          task.style.display = "block";
+        } else {
+          task.style.display = "none";
+        }
+      });
+    }
+
+    function clearSearch() {
+      document.getElementById("search").value = "";
+      searchTasks();
+    }
+  </script>
+</body>
+</html>
